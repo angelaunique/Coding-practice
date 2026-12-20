@@ -1,0 +1,109 @@
+"""Salesforce coding interview — Non-overlapping Intervals.
+
+Given two arrays l and r, interval i is (l[i], r[i]).
+Return the maximum number of mutually non-overlapping intervals AND the
+actual original intervals retained. Assume len(l) == len(r), l[i] <= r[i],
+and shared endpoints count as overlap (closed intervals).
+
+Example: l = [3, 5, 8], r = [4, 6, 9]
+Output: (3, [(3, 4), (5, 6), (8, 9)])
+
+Greedy approach (sort by LEFT boundary):
+1. Pair l and r with zip, then sort by start.
+2. If the current start > previous end, append the current interval.
+3. If they overlap, keep the ENTIRE interval with the smaller end.
+   Do NOT merge them. Choosing the earlier finish leaves more room for
+   future intervals, without reducing the number retained.
+
+MY MISTAKES TO REMEMBER:
+- I treated this like Merge Intervals and tried to create a new interval.
+  Merge Intervals expands the end with max(pre_end, end).
+  Here, choose the original interval with min(pre_end, end) instead.
+- min(start, start) always returns start. Combining that start with the
+  minimum end may invent an interval not present in the input.
+  Example: (1, 5), (2, 7) -> (2, 5) is NOT an original interval.
+- res.append(new_interval) on overlap is wrong: it retains both overlaps
+  and increases the count. Replace res[-1] only when end < pre_end.
+- The else branch alone means overlap, NOT that the current end is smaller.
+  If end >= pre_end, keep the previously selected interval unchanged.
+- Handle empty input before accessing intervals[0].
+- Return the result instead of only printing it.
+
+Boundary rule: start == pre_end counts as overlap here.
+LeetCode 435 treats touching endpoints as non-overlapping, so for that
+problem use start >= pre_end and return n - len(res) (minimum removals).
+Confirm the endpoint convention with the interviewer.
+
+Time: O(n log n) for sorting + O(n) for traversal.
+Space: O(n) for sorted intervals, the slice, and the result.
+Replacement and append are O(1) (append amortized).
+"""
+
+
+def maxNonOverlapping(l, r):
+    intervals = sorted(zip(l, r), key=lambda x: x[0])
+
+    if not intervals:
+        return 0, []
+
+    res = []
+    res.append(intervals[0])
+
+    for interval in intervals[1:]:
+        pre_end = res[-1][1]
+        start, end = interval
+
+        # No overlap. Both intervals can be retained.
+        if start > pre_end:
+            res.append(interval)
+
+        # Overlap. Keep the original interval with the smaller end.
+        elif end < pre_end:
+            res[-1] = interval  # REPLACE, do not append or merge.
+
+        # Otherwise keep the previous interval unchanged.
+
+    return len(res), res
+
+
+# Dry run:
+# l = [1, 2, 4, 7], r = [5, 3, 6, 9]
+# Sorted: [(1, 5), (2, 3), (4, 6), (7, 9)]
+# (1, 5): initialize res = [(1, 5)]
+# (2, 3): overlaps; 3 < 5, replace -> [(2, 3)]
+# (4, 6): 4 > 3, append -> [(2, 3), (4, 6)]
+# (7, 9): 7 > 6, append -> [(2, 3), (4, 6), (7, 9)]
+# Return (3, [(2, 3), (4, 6), (7, 9)])
+
+
+if __name__ == "__main__":
+    l = [1, 2, 4, 7]
+    r = [5, 3, 6, 9]
+    count, res = maxNonOverlapping(l, r)
+    print("Count:", count)
+    print("Non-overlapping intervals:", res)
+
+    # No overlap
+    assert maxNonOverlapping([3, 5, 8], [4, 6, 9]) == (
+        3, [(3, 4), (5, 6), (8, 9)]
+    )
+    # Replace: current interval ends earlier
+    assert maxNonOverlapping([1, 2, 4], [5, 3, 6]) == (
+        2, [(2, 3), (4, 6)]
+    )
+    # Keep: previous interval ends earlier
+    assert maxNonOverlapping([1, 2, 6], [5, 7, 8]) == (
+        2, [(1, 5), (6, 8)]
+    )
+    # Touching endpoints count as overlap
+    assert maxNonOverlapping([1, 3, 4], [3, 5, 6]) == (
+        2, [(1, 3), (4, 6)]
+    )
+    # Unsorted input
+    assert maxNonOverlapping([4, 1, 2], [6, 5, 3]) == (
+        2, [(2, 3), (4, 6)]
+    )
+    # Empty input
+    assert maxNonOverlapping([], []) == (0, [])
+
+    print("All tests passed.")
