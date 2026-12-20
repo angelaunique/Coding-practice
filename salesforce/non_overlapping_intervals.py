@@ -40,6 +40,85 @@ Replacement and append are O(1) (append amortized).
 """
 
 
+# ------------------------------------------------------------------------
+# MY ORIGINAL CODE (preserved as submitted; commented out so it does not run)
+# ------------------------------------------------------------------------
+# class Solution:
+#     def eraseOverlapIntervals(self, intervals: list[list[int]]) -> int:
+#         intervals = sorted(intervals,key = lambda x:x[0])    
+#         print(" sorted interal",intervals)   
+#         res = []
+#         res.append(intervals[0])
+#         print(" res",res)
+#
+#         for interval in intervals[1:]:
+#             print("interval",interval)
+#             pre_end = res[-1][-1]
+#             start, end = interval[0],interval[1]
+#             if start > pre_end:
+#                 res.append( interval)
+#                 print("res 1",res)
+#                 print("****")
+#             elif start <= pre_end:
+#                 new_end = min( pre_end,end)
+#                 new_start = min(start,start)
+#                 new_interval = [new_start,new_end]
+#                 print("new_interval",new_interval)
+#                 res.append(new_interval)
+#
+#         print("final output",res)
+
+# ------------------------------------------------------------------------
+# REVIEW OF MY ORIGINAL CODE
+# ------------------------------------------------------------------------
+# 1. Correct:
+#    sorted(intervals, key=lambda x: x[0]) sorts by left boundary.
+#    pre_end = res[-1][-1] retrieves the last selected interval's end.
+#    start > pre_end correctly detects non-overlap under the Salesforce
+#    closed-interval assumption (equal endpoints count as overlap).
+#
+# 2. Correct idea, wrong implementation on overlap:
+#    new_end = min(pre_end, end) identifies the earlier ending boundary.
+#    But we must KEEP the entire original interval with that boundary.
+#    Do NOT merge two intervals or construct a new one.
+#
+# 3. Incorrect: new_start = min(start, start)
+#    Both inputs are identical, so this always returns start.
+#    E.g. previous [1, 5], current [2, 7]:
+#       new_end = 5, new_start = 2 -> [2, 5] (not an original interval!)
+#    Correct: retain [1, 5] unchanged because 7 >= 5.
+#
+# 4. Incorrect: res.append(new_interval)
+#    Appending on overlap leaves the previously retained interval in res
+#    and incorrectly increases the count.
+#    E.g. previous [1, 5], current [2, 3]:
+#       WRONG: [[1, 5], [2, 3]] (two overlapping intervals)
+#       RIGHT: [[2, 3]]          (replace previous interval)
+#    Use res[-1] = interval only if end < pre_end.
+#
+# 5. Incorrect: accessing intervals[0] without checking empty input.
+#    Add an early return for empty input; otherwise IndexError occurs.
+#
+# 6. Missing return: the original method only printed res, returning None.
+#    Salesforce asks for the maximum count; return len(res), res to also
+#    show the selected original intervals.
+#    LeetCode 435 instead asks for the minimum number of removals.
+#
+# TRACE OF ORIGINAL BUG:
+# Input: [[1, 5], [2, 3], [4, 6]]
+# Original res: [[1, 5], [2, 3], [4, 6]]  (wrong: count would be 3)
+# Correct res:  [[2, 3], [4, 6]]          (correct: count is 2)
+#
+# CORRECT OVERLAP LOGIC (simple syntax):
+# if start > pre_end:
+#     res.append(interval)
+# elif end < pre_end:
+#     res[-1] = interval
+#
+# ------------------------------------------------------------------------
+# CORRECTED RUNNABLE SOLUTION
+# ------------------------------------------------------------------------
+
 def maxNonOverlapping(l, r):
     intervals = sorted(zip(l, r), key=lambda x: x[0])
 
