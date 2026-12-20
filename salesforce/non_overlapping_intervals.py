@@ -154,35 +154,41 @@ def maxNonOverlapping(l, r):
 # (7, 9): 7 > 6, append -> [(2, 3), (4, 6), (7, 9)]
 # Return (3, [(2, 3), (4, 6), (7, 9)])
 
+class Solution:
+    def eraseOverlapIntervals(self, intervals: list[list[int]]) -> int:
+        intervals.sort(key=lambda x: x[0])
 
-if __name__ == "__main__":
-    l = [1, 2, 4, 7]
-    r = [5, 3, 6, 9]
-    count, res = maxNonOverlapping(l, r)
-    print("Count:", count)
-    print("Non-overlapping intervals:", res)
+        res = [intervals[0]]
 
-    # No overlap
-    assert maxNonOverlapping([3, 5, 8], [4, 6, 9]) == (
-        3, [(3, 4), (5, 6), (8, 9)]
-    )
-    # Replace: current interval ends earlier
-    assert maxNonOverlapping([1, 2, 4], [5, 3, 6]) == (
-        2, [(2, 3), (4, 6)]
-    )
-    # Keep: previous interval ends earlier
-    assert maxNonOverlapping([1, 2, 6], [5, 7, 8]) == (
-        2, [(1, 5), (6, 8)]
-    )
-    # Touching endpoints count as overlap
-    assert maxNonOverlapping([1, 3, 4], [3, 5, 6]) == (
-        2, [(1, 3), (4, 6)]
-    )
-    # Unsorted input
-    assert maxNonOverlapping([4, 1, 2], [6, 5, 3]) == (
-        2, [(2, 3), (4, 6)]
-    )
-    # Empty input
-    assert maxNonOverlapping([], []) == (0, [])
+        for interval in intervals[1:]:
+            pre_end = res[-1][1]
+            start, end = interval
+
+            if start >= pre_end:
+                res.append(interval)
+
+            elif end < pre_end:
+                res[-1] = interval
+
+        return len(intervals) - len(res)
+
+#435. Non-overlapping Intervals
+#gready O(n.logn) O(logn)
+#bug1, should sort by end,as we are comparing start with global_end, and updating global_end
+##bug2, compare start with global_end
+class Solution:
+    def eraseOverlapIntervals(self, intervals: List[List[int]]) -> int:
+        intervals = sorted(intervals, key = lambda x: x[1])
+        global_end = float('-inf')
+        ans = 0
+        for start,end in intervals:
+            # if end >= global_end:
+            if start < global_end: # non overlapping, update global_end
+                ans += 1 
+            else:
+                global_end = end
+                
+        return ans
+        
 
     print("All tests passed.")
