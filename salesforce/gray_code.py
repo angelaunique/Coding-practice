@@ -77,39 +77,92 @@ class RecursiveSolution:
         dfs(n)
         return res
 
+# #In Python, 0 ^ (1 << 0) gives 1, represented as 01 using two bits.
+# class Solution:
+#     def grayCode(self, n: int) -> list[int]:
+#         res = []
+#         num = 0
 
-def trace_bitwise(n: int) -> None:
-    """Print every right shift, XOR result and updated result list."""
-    res = []
-    for i in range(1 << n):
-        shifted = i >> 1
-        num = i ^ shifted
-        res.append(num)
-        print(f"i = {i}")
-        print(f"  Original:    {i:0{n}b}")
-        print(f"  Right shift: {shifted:0{n}b}")
-        print(f"  XOR result:  {num:0{n}b} ({num})")
-        print(f"  res = {res}\n")
+#         def dfs(n):
+#             nonlocal num
 
+#             if n == 0:
+#                 res.append(num)
+#                 return
 
-def valid_gray_code(seq: list[int], n: int) -> bool:
-    """Check length, uniqueness, first element, range and cyclic bit changes."""
-    size = 1 << n
-    if len(seq) != size or seq[0] != 0 or len(set(seq)) != size:
-        return False
-    if any(x < 0 or x >= size for x in seq):
-        return False
-    return all((a ^ b).bit_count() == 1
-               for a, b in zip(seq, seq[1:] + seq[:1]))
+#             dfs(n - 1)
+
+#             shift = 1 << (n - 1)
+#             num = num ^ shift
+
+#             dfs(n - 1)
+
+#         dfs(n)
+#         return res
 
 
-if __name__ == "__main__":
-    for n in range(1, 6):
-        optimal = Solution().grayCode(n)
-        recursive = RecursiveSolution().grayCode(n)
-        assert optimal == recursive
-        assert valid_gray_code(optimal, n)
-        print(f"n={n}: {optimal}")
+class Solution:
+    def grayCode(self, n: int) -> list[int]:
+        res = []                       # O(1)
+        total = 1 << n                 # O(1)
+        #1 <<n to 2^2
+        print("total:",total)
 
-    print("\nBitwise trace for n=2:")
-    trace_bitwise(2)
+        for i in range(total):         # O(2^n)
+            shifted = i >> 1           # O(1)
+            shifted = i >> 1
+
+            num = i ^ shifted          # O(1)
+            res.append(num)            # O(1) amortized
+        return res                     # O(1)
+
+# O(2^n ) O(1)
+# >> is the right shift operator.
+# It moves every bit one position to the right and discards the rightmost bit.
+# For nonnegative integers, this is equivalent to integer division by 2.
+# i	Binary	i >> 1	Decimal
+# 0	00	00	0
+# 1	01	00	0
+# 2	10	01	1
+# 3	11	01	1
+
+
+# Iteration 1: i = 0
+
+#     Original:    00  (0)
+#     Right shift: 00  (0 >> 1 = 0)
+#                  --
+#     XOR result:  00  (0)
+
+#     res = [0]
+
+
+# Iteration 2: i = 1
+
+#     Original:    01  (1)
+#     Right shift: 00  (1 >> 1 = 0)
+#                  --
+#     XOR result:  01  (1)
+
+#     res = [0, 1]
+
+
+# Iteration 3: i = 2
+
+#     Original:    10  (2)
+#     Right shift: 01  (2 >> 1 = 1)
+#                  --
+#     XOR result:  11  (3)
+
+#     res = [0, 1, 3]
+
+
+# Iteration 4: i = 3
+
+#     Original:    11  (3)
+#     Right shift: 01  (3 >> 1 = 1)
+#                  --
+#     XOR result:  10  (2)
+
+#     res = [0, 1, 3, 2]
+
